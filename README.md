@@ -2,10 +2,10 @@
   <img src="assets/brandons-logo.png" alt="Brandon's logo, BS IT Professional" width="220">
 </p>
 
-<h1 align="center">Plexura: Server Monitoring</h1>
+<h1 align="center">Plexura: Linux Server Monitoring &amp; Hardening</h1>
 
 <p align="center">
-  Live monitoring for Plexura, the Linux server I set up and run myself.<br>
+  Monitoring and SSH hardening for the Ubuntu server behind Plexura, the web agency I co-founded.<br>
   Built with Docker, Prometheus and Grafana.
 </p>
 
@@ -13,8 +13,8 @@
 
 ## The server
 
-Plexura is my own Linux VPS. I set it up and I look after it: the Plex media server,
-user accounts, SSH access, updates and reboots.
+Plexura is a small web development agency I co-founded. This is the Ubuntu VPS that hosts our
+back-end web apps. I administer it: user accounts, SSH access, updates, monitoring and security.
 
 <p align="center">
   <img src="assets/plexura-server.png" alt="Plexura login banner over SSH" width="460">
@@ -26,12 +26,12 @@ user accounts, SSH access, updates and reboots.
 | **CPU** | 12 cores |
 | **Memory** | 47 GB |
 | **Disk** | 386 GB |
-| **Runs** | Plex, Docker and this monitoring stack |
+| **Runs** | Back-end web apps, Docker and this monitoring stack |
 | **Access** | SSH keys only, a separate account for each user, no root or password login |
 
 ## Why I added monitoring
 
-Plexura was already up and running, but I had no easy way to see how it was doing.
+The server was already up and running, but I had no easy way to see how it was doing.
 I could log in and run commands, but that only shows one moment. I wanted to:
 
 - See CPU, RAM, disk and network use on one page
@@ -42,7 +42,7 @@ I could log in and run commands, but that only shows one moment. I wanted to:
 
 ```mermaid
 flowchart LR
-    A[Plexura] --> B[Node Exporter<br>reads the stats]
+    A[Plexura VPS] --> B[Node Exporter<br>reads the stats]
     B --> C[Prometheus<br>stores them every 15s]
     C --> D[Grafana<br>draws the dashboard]
     D -->|SSH tunnel| E[My PC]
@@ -62,7 +62,7 @@ flowchart LR
 
 ## Testing it
 
-To check that the dashboard shows real load, I ran a stress test on 8 of Plexura's 12 cores:
+To check that the dashboard shows real load, I ran a stress test on 8 of the server's 12 cores:
 
 ```bash
 stress-ng --cpu 8 --timeout 120s
@@ -89,7 +89,7 @@ normally let other machines reach the services, so I also set each one to listen
 
 ## Securing the server
 
-While working on this project I also checked how people log in to Plexura, and found a real risk.
+While working on this project I also checked how people log in to the server, and found a real risk.
 
 **What I found:** password login and direct root login were both turned on, and the logs showed
 **7,977 failed password attempts in 24 hours**. Bots do this to any server on the internet.
@@ -111,9 +111,9 @@ While working on this project I also checked how people log in to Plexura, and f
 4. Checked the config for mistakes with `sshd -t` before restarting SSH, and kept a second session
    open as a way back in
 
-**The result:** both are off, and Plex, Docker and SSH are all running with no failed services.
+**The result:** both are off, and the server has no failed services.
 
-![Root and password login off, all services active](assets/health-check.png)
+![Root and password login turned off](assets/ssh-after.png)
 
 To prove it, I tried to log in without my key and was refused:
 
@@ -126,8 +126,8 @@ You need a Linux server with Docker installed.
 **1. On the server**, download the project and start it:
 
 ```bash
-git clone https://github.com/brandon-in-tech/vps-monitoring.git
-cd vps-monitoring
+git clone https://github.com/brandon-in-tech/Linux-vps-monitoring.git
+cd Linux-vps-monitoring
 docker compose up -d
 ```
 
@@ -156,12 +156,11 @@ ssh -L 3000:localhost:3000 user@your-server
 | Date | What I did | Result |
 | --- | --- | --- |
 | 2026-12-28 | Set up monitoring with Prometheus and Grafana | Live dashboard for CPU, RAM, disk and network |
-| 2026-12-28 | Installed system updates and restarted into the new kernel | No updates left, all services running |
+| 2026-12-28 | Installed system updates and restarted into the new kernel | No updates left, no failed services |
 | 2026-12-28 | Turned off root and password login over SSH | Only SSH keys are accepted |
 
 ## What's next
 
 - [ ] Send an alert when CPU or disk use gets too high
-- [ ] Send an alert when Plex goes down
+- [ ] Send an alert when a web app goes down
 - [ ] Set up the Grafana data source and dashboard automatically
-
