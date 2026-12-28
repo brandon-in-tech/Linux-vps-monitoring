@@ -27,7 +27,7 @@ user accounts, SSH access, updates and reboots.
 | **Memory** | 47 GB |
 | **Disk** | 386 GB |
 | **Runs** | Plex, Docker and this monitoring stack |
-| **Access** | SSH, with separate user accounts and a custom login banner |
+| **Access** | SSH keys only, a separate account for each user, no root or password login |
 
 ## Why I added monitoring
 
@@ -87,6 +87,38 @@ container's traffic instead of the server's.
 normally let other machines reach the services, so I also set each one to listen on
 `127.0.0.1` only. The graph then showed the server's real traffic.
 
+## Securing the server
+
+While working on this project I also checked how people log in to Plexura, and found a real risk.
+
+**What I found:** password login and direct root login were both turned on, and the logs showed
+**7,977 failed password attempts in 24 hours**. Bots do this to any server on the internet.
+
+![7,977 failed password attempts, with root and password login turned on](assets/ssh-before.png)
+
+**What I did:**
+
+1. Went through the successful logins in the SSH logs, not just the failed ones
+2. Checked that every user already had a working SSH key, so nobody would be locked out
+3. Turned off root login and password login in a separate config file that is easy to undo:
+
+   ```
+   PermitRootLogin no
+   PasswordAuthentication no
+   KbdInteractiveAuthentication no
+   ```
+
+4. Checked the config for mistakes with `sshd -t` before restarting SSH, and kept a second session
+   open as a way back in
+
+**The result:** both are off, and Plex, Docker and SSH are all running with no failed services.
+
+![Root and password login off, all services active](assets/health-check.png)
+
+To prove it, I tried to log in without my key and was refused:
+
+![Login without a key is refused](assets/ssh-denied.png)
+
 ## Run it yourself
 
 You need a Linux server with Docker installed.
@@ -117,9 +149,19 @@ ssh -L 3000:localhost:3000 user@your-server
 - How Docker networking changes what a container can see
 - How to reach a private service safely through an SSH tunnel
 - To check that the numbers make sense, not just that the graphs load
+- To test every login before locking one down, and to always keep a way back in
+
+## Maintenance log
+
+| Date | What I did | Result |
+| --- | --- | --- |
+| 2026-12-28 | Set up monitoring with Prometheus and Grafana | Live dashboard for CPU, RAM, disk and network |
+| 2026-12-28 | Installed system updates and restarted into the new kernel | No updates left, all services running |
+| 2026-12-28 | Turned off root and password login over SSH | Only SSH keys are accepted |
 
 ## What's next
 
 - [ ] Send an alert when CPU or disk use gets too high
 - [ ] Send an alert when Plex goes down
 - [ ] Set up the Grafana data source and dashboard automatically
+
