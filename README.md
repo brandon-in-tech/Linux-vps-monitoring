@@ -2,18 +2,36 @@
   <img src="assets/brandons-logo.png" alt="Brandon's logo, BS IT Professional" width="220">
 </p>
 
-<h1 align="center">VPS Monitoring</h1>
+<h1 align="center">Plexura: Server Monitoring</h1>
 
 <p align="center">
-  Live CPU, RAM, disk and network monitoring for my Linux VPS,<br>
-  built with Docker, Prometheus and Grafana.
+  Live monitoring for Plexura, the Linux server I set up and run myself.<br>
+  Built with Docker, Prometheus and Grafana.
 </p>
 
 ![Grafana dashboard during a CPU stress test](assets/dashboard.png)
 
-## Why I built this
+## The server
 
-I run my own Linux server, and I had no easy way to see how it was doing.
+Plexura is my own Linux VPS. I set it up and I look after it: the Plex media server,
+user accounts, SSH access, updates and reboots.
+
+<p align="center">
+  <img src="assets/plexura-server.png" alt="Plexura login banner over SSH" width="460">
+</p>
+
+| | |
+| --- | --- |
+| **System** | Ubuntu 24.04 LTS |
+| **CPU** | 12 cores |
+| **Memory** | 47 GB |
+| **Disk** | 386 GB |
+| **Runs** | Plex, Docker and this monitoring stack |
+| **Access** | SSH, with separate user accounts and a custom login banner |
+
+## Why I added monitoring
+
+Plexura was already up and running, but I had no easy way to see how it was doing.
 I could log in and run commands, but that only shows one moment. I wanted to:
 
 - See CPU, RAM, disk and network use on one page
@@ -24,7 +42,7 @@ I could log in and run commands, but that only shows one moment. I wanted to:
 
 ```mermaid
 flowchart LR
-    A[Linux VPS] --> B[Node Exporter<br>reads the stats]
+    A[Plexura] --> B[Node Exporter<br>reads the stats]
     B --> C[Prometheus<br>stores them every 15s]
     C --> D[Grafana<br>draws the dashboard]
     D -->|SSH tunnel| E[My PC]
@@ -44,7 +62,7 @@ flowchart LR
 
 ## Testing it
 
-To check that the dashboard shows real load, I ran a stress test on 8 of the server's 12 cores:
+To check that the dashboard shows real load, I ran a stress test on 8 of Plexura's 12 cores:
 
 ```bash
 stress-ng --cpu 8 --timeout 120s
@@ -103,4 +121,5 @@ ssh -L 3000:localhost:3000 user@your-server
 ## What's next
 
 - [ ] Send an alert when CPU or disk use gets too high
+- [ ] Send an alert when Plex goes down
 - [ ] Set up the Grafana data source and dashboard automatically
