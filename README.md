@@ -5,7 +5,7 @@
 <h1 align="center">Plexura: Linux Server Monitoring &amp; Hardening</h1>
 
 <p align="center">
-  Monitoring and SSH hardening for the Ubuntu server behind Plexura, the web agency I co-founded.<br>
+  Monitoring and SSH hardening for the Ubuntu server behind Plexura, the web agency<br>
   Built with Docker, Prometheus and Grafana.
 </p>
 
